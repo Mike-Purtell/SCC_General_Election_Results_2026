@@ -44,6 +44,7 @@ def _():
     from shapely.wkb import loads as load_wkb
 
     import re
+    import fastexcel
 
     return (
         Counter,
