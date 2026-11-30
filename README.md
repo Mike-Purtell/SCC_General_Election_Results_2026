@@ -11,15 +11,27 @@ python app.py
 
 Open the local address printed by Dash (usually `http://127.0.0.1:8050`). Choose a candidate from any contest to update the contest and color the precinct map by vote share. Repeated candidate names include the contest name to distinguish them. Selecting a contest instead selects its first candidate or response. Use Other contest choices to select among all choices in that contest, including ballot-measure Yes/No responses, write-ins, and Voter Turnout in the registered voters view. Use the map style dropdown to select a built-in Plotly basemap; the default is OpenStreetMap. Most basemaps require an internet connection; white-bg does not. Precinct numbers appear on the map and in scatter plot hover details. The map hover shows precinct votes and turnout; summary cards and the precinct results grid update with the selected contest.
 
+## Marimo notebook
+
+Run the equivalent reactive notebook:
+
+```powershell
+python -m marimo edit app_marimo.py
+```
+
+The notebook provides separate candidate, contest, and contest-choice selectors, plus a map-style selector. Selecting a contest starts with its first choice; selecting a candidate switches to that candidate's contest. The project sets marimo's output limit to 50 MB so the full-detail precinct map can render. Large maps may take longer to load.
+
+For molab, upload the results workbook, cross-reference Parquet file, and `E148_Consolidated_Precinct.gdb.zip` beside the notebook. The notebook reads the geodatabase directly from the ZIP when present; otherwise it uses the extracted `E148_Consolidated_Precinct.gdb` folder. The ZIP must contain that folder at its root.
+
 The subtitle includes the registrar's estimated unprocessed ballot total, linked to its source and labeled with the estimate's update time. This is a fixed snapshot, not a live feed; update `UNPROCESSED_BALLOTS` and `UNPROCESSED_BALLOTS_UPDATED` in `app.py` when incorporating a newer estimate.
 
 Candidate and response cards show vote totals and their share of all votes cast in the selected contest. If the contest has no votes, the percentage is shown as N/A.
 
 Precinct numbers are displayed as four digits, without the source data's three leading zeroes.
 
-The precinct cross-reference grid beside the results table maps regular precincts to consolidated voting precincts using `e148 wmr008_votabsregpctxref.pdf`. It shows mappings for the voting precincts in the selected contest's results table, ordered by regular precinct. Use the floating filters to find either precinct number.
+The precinct cross-reference grid beside the results table maps regular precincts to consolidated voting precincts using `precinct_cross_reference.parquet`. It shows mappings for the voting precincts in the selected contest's results table, ordered by regular precinct. Use the floating filters to find either precinct number.
 
-On first startup, the app extracts the cross-reference from the PDF and saves `precinct_cross_reference.parquet`. Subsequent startups read the Parquet file instead. Delete the Parquet file to rebuild it after updating the PDF.
+The marimo notebook requires the Parquet file and does not read the PDF. If the file is missing, the Dash app extracts the cross-reference from `e148 wmr008_votabsregpctxref.pdf` and saves it as `precinct_cross_reference.parquet`. Delete the Parquet file to rebuild it with the Dash app after updating the PDF.
 
 The app also caches the projected precinct geometry in the operating system's temporary folder. The cache is reused on later starts and rebuilt automatically when any geodatabase file changes. Precinct boundaries are kept at their original detail.
 
